@@ -4,204 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TODO</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #f0f2f5;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 48px 16px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 520px;
-    }
-
-    h1 {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #1a1a2e;
-      margin-bottom: 24px;
-      letter-spacing: -0.5px;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .input-row input {
-      flex: 1;
-      padding: 12px 16px;
-      border: 2px solid transparent;
-      border-radius: 12px;
-      background: #fff;
-      font-size: 0.95rem;
-      color: #1a1a2e;
-      outline: none;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-      transition: border-color 0.15s;
-    }
-
-    .input-row input:focus {
-      border-color: #6c63ff;
-    }
-
-    .input-row button {
-      padding: 12px 20px;
-      border: none;
-      border-radius: 12px;
-      background: #6c63ff;
-      color: #fff;
-      font-size: 1.2rem;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-      box-shadow: 0 2px 8px rgba(108,99,255,0.35);
-    }
-
-    .input-row button:hover { background: #574fd6; }
-    .input-row button:active { transform: scale(0.96); }
-
-    .filters {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .filters button {
-      padding: 6px 14px;
-      border: 2px solid transparent;
-      border-radius: 20px;
-      background: #fff;
-      color: #666;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .filters button.active {
-      border-color: #6c63ff;
-      color: #6c63ff;
-      background: #f0eeff;
-    }
-
-    .filters button:hover:not(.active) { background: #f5f5f5; }
-
-    .todo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #fff;
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-      animation: slideIn 0.18s ease;
-    }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .todo-item.done .todo-text {
-      text-decoration: line-through;
-      color: #aaa;
-    }
-
-    .checkbox {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 2px solid #d0d0d0;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s;
-    }
-
-    .todo-item.done .checkbox {
-      background: #6c63ff;
-      border-color: #6c63ff;
-    }
-
-    .checkbox svg { display: none; }
-    .todo-item.done .checkbox svg { display: block; }
-
-    .todo-text {
-      flex: 1;
-      font-size: 0.95rem;
-      color: #1a1a2e;
-      word-break: break-word;
-      cursor: pointer;
-    }
-
-    .todo-text-input {
-      flex: 1;
-      border: none;
-      outline: none;
-      border-bottom: 2px solid #6c63ff;
-      font-size: 0.95rem;
-      color: #1a1a2e;
-      background: transparent;
-      padding-bottom: 2px;
-    }
-
-    .delete-btn {
-      background: none;
-      border: none;
-      color: #ccc;
-      font-size: 1.1rem;
-      cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 6px;
-      transition: color 0.15s, background 0.15s;
-      flex-shrink: 0;
-    }
-
-    .delete-btn:hover { color: #ff4d4d; background: #fff0f0; }
-
-    .footer {
-      margin-top: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: #aaa;
-      padding: 0 4px;
-    }
-
-    .clear-btn {
-      background: none;
-      border: none;
-      color: #aaa;
-      font-size: 0.82rem;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .clear-btn:hover { color: #ff4d4d; }
-
-    .empty {
-      text-align: center;
-      color: #bbb;
-      font-size: 0.9rem;
-      padding: 32px 0;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="container">
@@ -227,12 +30,19 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'todos_v1';
-
-  let todos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let todos = [];
   let filter = 'all';
 
-  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  const save = () =>
+    fetch('/api/todos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(todos.map(({ id, text, done }) => ({
+        id,
+        text,
+        status: done ? 'done' : 'active',
+      }))),
+    });
 
   const getFiltered = () => todos.filter(t =>
     filter === 'all' ? true : filter === 'done' ? t.done : !t.done
@@ -273,8 +83,7 @@
     }
 
     const active = todos.filter(t => !t.done).length;
-    document.getElementById('remaining').textContent =
-      `残り ${active} 件`;
+    document.getElementById('remaining').textContent = `残り ${active} 件`;
   }
 
   function escHtml(str) {
@@ -353,7 +162,12 @@
     render();
   });
 
-  render();
+  fetch('/api/todos')
+    .then(r => r.json())
+    .then(data => {
+      todos = data.map(t => ({ ...t, done: t.status === 'done' }));
+      render();
+    });
 </script>
 </body>
 </html>
